@@ -58,9 +58,14 @@ export async function runDetail(opts: DetailOpts): Promise<number> {
         s.germanRequired === false ? "not required" : s.germanRequired ? `level ${s.germanRequired}` : d.germanSkills ? "see text below" : "not stated"
       const englishHint = english.length ? english.join(", ") : d.englishSkills ? "see text below" : "not stated"
       const indent = (text: string) => text.split("\n").map((l) => `    ${l}`).join("\n")
+      const nonEu = [
+        d.nonEuDeadline.winter ? `winter semester ${d.nonEuDeadline.winter}` : "",
+        d.nonEuDeadline.summer ? `summer semester ${d.nonEuDeadline.summer}` : "",
+      ].filter(Boolean)
       const lines = [
         d.title,
         `${d.company || "—"} · ${d.location || "—"}`,
+        `Deadline for non-EU applicants: ${nonEu.length ? nonEu.join(" · ") : "not in a standard form - see Application periods"}`,
         "",
         d.degree ? `Degree: ${d.degree}` : "",
         d.teachingLanguage ? `Teaching language: ${d.teachingLanguage}` : "",

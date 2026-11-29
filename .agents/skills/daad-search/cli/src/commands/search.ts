@@ -19,7 +19,10 @@ function keep(p: Programme, opts: SearchOpts): boolean {
   return true
 }
 
-const deadlineCell = (p: Programme) => `${p.deadlineStatus}${p.deadline ? ` ${p.deadline}` : ""}`
+export const HEADLINE_NOTE =
+  "Deadlines are DAAD's headline dates - non-EU applicants can have an earlier one; check `detail <id>`."
+
+const deadlineCell =(p: Programme) => `${p.deadlineStatus}${p.deadline ? ` ${p.deadline}` : ""}`
 
 function renderTable(rows: Programme[]): string {
   if (rows.length === 0) return "No results."
@@ -76,10 +79,13 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
     // leaves stdout empty rather than holding half a result.
     const out = stripInvisible(opts.limit !== undefined ? results.slice(0, opts.limit) : results)
 
+    // The search API only carries one headline date per programme, which can be
+    // the EU applicants' one; the per-group dates are on the detail page.
+    const note = out.length ? `\n\n${HEADLINE_NOTE}` : ""
     if (opts.format === "table") {
-      process.stdout.write(renderTable(out) + "\n")
+      process.stdout.write(renderTable(out) + note + "\n")
     } else if (opts.format === "plain") {
-      process.stdout.write((out.length ? out.map(renderPlain).join("\n\n") : "No results.") + "\n")
+      process.stdout.write((out.length ? out.map(renderPlain).join("\n\n") : "No results.") + note + "\n")
     } else {
       process.stdout.write(JSON.stringify({ meta: { count: out.length, pagesScanned: scanned, total }, results: out }, null, 2) + "\n")
     }

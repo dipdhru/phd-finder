@@ -44,6 +44,7 @@ https://www2.daad.de/deutschland/studienangebote/international-programmes/api/so
 | title | `<title>Digital Health - International Programmes - DAAD</title>`, with the suffix removed |
 | university | `class="c-detail-header__subtitle"`: the text before "•" ("University of Potsdam • Potsdam") |
 | everything else | `<dt>Label</dt><dd>value</dd>` pairs; the first occurrence wins, because "Application periods" appears twice |
+| application windows | the cleaned "Application periods" text repeats `The following is valid for applicants from: <all countries\|EU countries\|non-EU countries> For the <winter\|summer> semester: <D Month - D Month \| until D Month>` (no year). Some programmes use free text instead ("Mid-April until end of May"). Checked 2026-11-29 on ids 8322, 10451, 3885, 8305, 6262, 7066, 4724. |
 
 `<dt>` labels used:
 - Degree, Course location, In cooperation with, Teaching language, Programme duration, Beginning;

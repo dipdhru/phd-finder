@@ -17,6 +17,44 @@ export interface RequirementSignals {
   combinedPhd: boolean | null
 }
 
+/** One "valid for applicants from … For the … semester: from - to" entry. Dates are as DAAD writes them, without a year. */
+export interface ApplicationWindow {
+  applicants: "all" | "EU" | "non-EU"
+  semester: "winter" | "summer"
+  from: string | null
+  to: string | null
+}
+
+const WINDOW =
+  /valid for applicants from:\s*(all countries|non-EU countries|EU countries)\s*For the (winter|summer) semester:\s*(.+?)(?=\s*The following is valid|$)/gi
+const RANGE = /^(?:(\d{1,2}\s+[A-Za-z]+)\s*[-–]\s*)?(?:until\s+)?(\d{1,2}\s+[A-Za-z]+)/i
+
+/**
+ * Structured windows from the Application periods text. Free text such as
+ * "Mid-April until end of May" yields none: the text itself stays in
+ * `applicationPeriods` for the reader.
+ */
+export function applicationWindows(text: string | null): ApplicationWindow[] {
+  if (!text) return []
+  const out: ApplicationWindow[] = []
+  for (const [, who, semester, range] of text.matchAll(WINDOW)) {
+    const m = range.trim().match(RANGE)
+    if (!m) continue
+    const applicants = who.toLowerCase().startsWith("non-eu") ? "non-EU" : who.toLowerCase().startsWith("eu") ? "EU" : "all"
+    out.push({ applicants, semester: semester.toLowerCase() as ApplicationWindow["semester"], from: m[1] ?? null, to: m[2] })
+  }
+  return out
+}
+
+/** The closing date that applies to a non-EU applicant, per semester: a non-EU window, else an all-countries one. */
+export function nonEuDeadline(windows: ApplicationWindow[]): { winter: string | null; summer: string | null } {
+  const pick = (semester: ApplicationWindow["semester"]) =>
+    windows.find((w) => w.semester === semester && w.applicants === "non-EU")?.to ??
+    windows.find((w) => w.semester === semester && w.applicants === "all")?.to ??
+    null
+  return { winter: pick("winter"), summer: pick("summer") }
+}
+
 export interface ProgrammeDetail {
   id: string
   title: string
@@ -30,6 +68,9 @@ export interface ProgrammeDetail {
   duration: string | null
   beginning: string | null
   applicationPeriods: string | null
+  applicationWindows: ApplicationWindow[]
+  /** The deadline for a non-EU applicant: the search's headline date can be the EU one. */
+  nonEuDeadline: { winter: string | null; summer: string | null }
   tuitionFees: string | null
   semesterContribution: string | null
   costsOfLiving: string | null
@@ -43,7 +84,9 @@ export interface ProgrammeDetail {
 const COMBINED_PHD = "Combined Master's degree / PhD programme"
 
 /** Hints for the applicant to check, not an admission verdict. */
-export function requirementSignals(d: Omit<ProgrammeDetail, "requirementSignals"> & { combinedPhdText?: string | null }): RequirementSignals {
+export function requirementSignals(
+  d: Omit<ProgrammeDetail, "requirementSignals" | "applicationWindows" | "nonEuDeadline"> & { combinedPhdText?: string | null },
+): RequirementSignals {
   // "(e.g. Bachelor's degree) in X" or "Bachelor's degree (BSc) in X"; the
   // subject ends at a line break (one list item per line), a bracket such as
   // "(e.g. …", or the next sentence.
@@ -115,5 +158,11 @@ export function parseDetail(html: string, id: string): ProgrammeDetail | null {
     englishSkills: lines("English language skills"),
     submitVia: get("Submit application via"),
   }
-  return { ...base, requirementSignals: requirementSignals({ ...base, combinedPhdText: get(COMBINED_PHD) }) }
+  const windows = applicationWindows(base.applicationPeriods)
+  return {
+    ...base,
+    applicationWindows: windows,
+    nonEuDeadline: nonEuDeadline(windows),
+    requirementSignals: requirementSignals({ ...base, combinedPhdText: get(COMBINED_PHD) }),
+  }
 }

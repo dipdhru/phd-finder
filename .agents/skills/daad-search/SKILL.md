@@ -54,7 +54,7 @@ bun run .agents/skills/daad-search/cli/src/cli.ts detail <id|url> [--format json
 
 Returns the programme's details:
 - degree, partner institutions, teaching language, duration and start semester;
-- application periods;
+- application periods, split into `applicationWindows` (EU / non-EU / all countries, winter / summer, from–to), and `nonEuDeadline`, the closing date that applies to a non-EU applicant;
 - tuition and semester fee, and cost of living;
 - full admission requirements and the German and English language requirements;
 - how to apply;
@@ -78,6 +78,13 @@ doubt, email the programme before applying.
 - `open`: a listed date is still ahead, or DAAD shows "+ N more" dates.
 - `past`: every listed date has gone.
 - `unknown`: no date with a year, e.g. "no deadline", or free text such as "1 June (first semester)".
+
+**The search deadline is DAAD's headline date, and it can be the EU applicants' one.** For
+example, BTU Cottbus's AI MSc shows 15 August, but non-EU applicants must apply by 15 July (and
+by 15 May for its Mathematical Data Science MSc). The search API carries no per-group dates, so
+for a non-EU applicant always run `detail <id>`. Its `nonEuDeadline` field and the first line of
+plain output give the right date. When the periods are free text (e.g. "Mid-April until end
+of May"), `nonEuDeadline` is null and the plain output says to read the periods.
 
 Past programmes are **kept by default**, because DAAD often still shows last year's date for a
 programme that reopens on the same date this year. `--open-only` removes them.

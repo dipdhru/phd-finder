@@ -10,7 +10,8 @@ bun run src/cli.ts search -q health --format table
 bun install && bun run typecheck && bun run test   # dev types + tests (one live smoke test)
 ```
 
-The test fixtures in `tests/fixtures/` are real responses saved on 2026-11-26 (`FIXTURE_DATE` in
+The test fixtures in `tests/fixtures/` are real responses saved on 2026-11-26, except
+`detail-8322.html` (BTU AI, separate EU and non-EU windows), saved on 2026-11-29 (`FIXTURE_DATE` in
 `tests/helpers.ts`). If DAAD changes its API or markup, save fresh responses over them, update
 `FIXTURE_DATE`, and update `url-reference.md`. The live smoke test skips itself, printing the
 reason, when the site answers with a 5xx or not at all.

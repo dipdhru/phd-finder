@@ -150,3 +150,13 @@ describe("review fixes: paging on the raw page size", () => {
     expect(requests).toHaveLength(2);
   });
 });
+
+describe("headline deadline note", () => {
+  test("table and plain output warn that non-EU deadlines can be earlier", async () => {
+    const serve = await pages();
+    for (const format of ["table", "plain"]) {
+      const { result } = await runWithServer(["search", "--format", format], serve);
+      expect(result.stdout).toContain("Deadlines are DAAD's headline dates - non-EU applicants can have an earlier one; check `detail <id>`.");
+    }
+  });
+});

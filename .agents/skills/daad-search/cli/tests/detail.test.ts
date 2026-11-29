@@ -145,3 +145,48 @@ describe("review fixes: plain output shows the source text", () => {
     expect(result.stdout).not.toMatch(/English: not stated/);
   });
 });
+
+// --- Non-EU deadlines -----------------------------------------------------
+
+import { applicationWindows, nonEuDeadline } from "../src/parse-detail";
+
+describe("application windows and the non-EU deadline", () => {
+  test("BTU AI: separate EU and non-EU windows give the non-EU dates", async () => {
+    const d = parseDetail(await fixture("detail-8322.html"), "8322")!;
+    expect(d.applicationWindows).toContainEqual({ applicants: "non-EU", semester: "winter", from: "1 March", to: "15 July" });
+    expect(d.applicationWindows).toContainEqual({ applicants: "EU", semester: "winter", from: "1 March", to: "15 August" });
+    expect(d.nonEuDeadline).toEqual({ winter: "15 July", summer: "15 January" });
+  });
+
+  test("an all-countries window applies to non-EU applicants", async () => {
+    const d = parseDetail(await fixture("detail-5252.html"), "5252")!;
+    expect(d.nonEuDeadline).toEqual({ winter: "1 June", summer: null });
+  });
+
+  test("'until 15 March' has no opening date", () => {
+    const w = applicationWindows("The following is valid for applicants from: all countries For the winter semester: until 15 March");
+    expect(w).toEqual([{ applicants: "all", semester: "winter", from: null, to: "15 March" }]);
+    expect(nonEuDeadline(w)).toEqual({ winter: "15 March", summer: null });
+  });
+
+  test("free-text periods give no windows and no deadline", () => {
+    expect(applicationWindows("Mid-April until end of May")).toEqual([]);
+    expect(nonEuDeadline([])).toEqual({ winter: null, summer: null });
+    expect(applicationWindows(null)).toEqual([]);
+  });
+
+  test("plain detail states the non-EU deadline up front", async () => {
+    const page = await fixture("detail-8322.html");
+    const { result } = await runWithServer(["detail", "8322", "--format", "plain"], () => html(page));
+    expect(result.stdout).toMatch(/Deadline for non-EU applicants: winter semester 15 July · summer semester 15 January/);
+  });
+
+  test("plain detail says when the non-EU deadline isn't in a standard form", async () => {
+    const page = (await fixture("detail-5252.html")).replace(
+      /(Application periods\s*<\/dt>\s*<dd[^>]*>)[\s\S]*?(<\/dd>)/,
+      "$1Mid-April until end of May$2",
+    );
+    const { result } = await runWithServer(["detail", "5252", "--format", "plain"], () => html(page));
+    expect(result.stdout).toMatch(/Deadline for non-EU applicants: not in a standard form - see Application periods/);
+  });
+});

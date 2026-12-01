@@ -61,6 +61,7 @@ export async function runDetail(opts: DetailOpts): Promise<number> {
       const nonEu = [
         d.nonEuDeadline.winter ? `winter semester ${d.nonEuDeadline.winter}` : "",
         d.nonEuDeadline.summer ? `summer semester ${d.nonEuDeadline.summer}` : "",
+        d.nonEuDeadline.any ? `${d.nonEuDeadline.any} (semester not stated)` : "",
       ].filter(Boolean)
       const lines = [
         d.title,

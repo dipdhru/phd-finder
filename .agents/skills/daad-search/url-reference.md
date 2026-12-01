@@ -44,7 +44,7 @@ https://www2.daad.de/deutschland/studienangebote/international-programmes/api/so
 | title | `<title>Digital Health - International Programmes - DAAD</title>`, with the suffix removed |
 | university | `class="c-detail-header__subtitle"`: the text before "•" ("University of Potsdam • Potsdam") |
 | everything else | `<dt>Label</dt><dd>value</dd>` pairs; the first occurrence wins, because "Application periods" appears twice |
-| application windows | the cleaned "Application periods" text repeats `The following is valid for applicants from: <all countries\|EU countries\|non-EU countries> For the <winter\|summer> semester: <D Month - D Month \| until D Month>` (no year). Some programmes use free text instead ("Mid-April until end of May"). Checked 2026-11-29 on ids 8322, 10451, 3885, 8305, 6262, 7066, 4724. |
+| application windows | the cleaned "Application periods" text repeats `The following is valid for applicants from: <all countries\|EU countries\|non-EU countries> For the <winter\|summer> semester: <D Month - D Month \| until D Month>` (no year). Some programmes use free text instead ("Mid-April until end of May"). Checked 2026-11-29 on ids 8322, 10451, 3885, 8305, 6262, 7066, 4724. Variants seen 2026-12-01: dates with a year (`15 April 2027 - 31 May 2027`, ids 4609, 3706), no semester (`all countries 15 March - 15 May`, `all countries until 15 May`, ids 5517, 9788, 4532), and two groups in one entry (`EU countries non-EU countries For the winter semester: …`, id 4088). HWR uses free text such as "Applicants with a degree from a university abroad: 15 March - 15 May", which isn't parsed. |
 
 `<dt>` labels used:
 - Degree, Course location, In cooperation with, Teaching language, Programme duration, Beginning;

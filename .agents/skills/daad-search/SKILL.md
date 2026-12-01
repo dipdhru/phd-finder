@@ -54,7 +54,7 @@ bun run .agents/skills/daad-search/cli/src/cli.ts detail <id|url> [--format json
 
 Returns the programme's details:
 - degree, partner institutions, teaching language, duration and start semester;
-- application periods, split into `applicationWindows` (EU / non-EU / all countries, winter / summer, from–to), and `nonEuDeadline`, the closing date that applies to a non-EU applicant;
+- application periods, split into `applicationWindows` (EU / non-EU / all countries; winter / summer, or `any` when DAAD names no semester; from–to, with the year when DAAD gives one), and `nonEuDeadline` (`winter`, `summer`, `any`), the closing date that applies to a non-EU applicant;
 - tuition and semester fee, and cost of living;
 - full admission requirements and the German and English language requirements;
 - how to apply;

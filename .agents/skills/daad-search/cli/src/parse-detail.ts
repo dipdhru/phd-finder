@@ -20,14 +20,27 @@ export interface RequirementSignals {
 /** One "valid for applicants from … For the … semester: from - to" entry. Dates are as DAAD writes them, without a year. */
 export interface ApplicationWindow {
   applicants: "all" | "EU" | "non-EU"
-  semester: "winter" | "summer"
+  /** "any" when DAAD names no semester. */
+  semester: "winter" | "summer" | "any"
   from: string | null
   to: string | null
 }
 
+// Seen on live pages (2026-11-29 / 12-01): the applicant group can list several
+// groups ("EU countries non-EU countries"), the semester can be missing ("all
+// countries 15 March - 15 May"), and dates can carry a year ("15 April 2027 -
+// 31 May 2027").
 const WINDOW =
-  /valid for applicants from:\s*(all countries|non-EU countries|EU countries)\s*For the (winter|summer) semester:\s*(.+?)(?=\s*The following is valid|$)/gi
-const RANGE = /^(?:(\d{1,2}\s+[A-Za-z]+)\s*[-–]\s*)?(?:until\s+)?(\d{1,2}\s+[A-Za-z]+)/i
+  /valid for applicants from:\s*((?:(?:all|non-EU|EU) countries\s*)+)(?:For the (winter|summer) semester:\s*)?(.+?)(?=\s*The following is valid|$)/gi
+const DATE = String.raw`\d{1,2}\s+[A-Za-z]+(?:\s+\d{4})?`
+const RANGE = new RegExp(`^(?:(${DATE})\\s*[-–]\\s*)?(?:until\\s+)?(${DATE})`, "i")
+
+/** Which applicants a "valid for applicants from: …" group covers. */
+function applicantsOf(who: string): ApplicationWindow["applicants"] {
+  const groups = new Set([...who.matchAll(/(all|non-EU|EU) countries/gi)].map((m) => m[1].toLowerCase()))
+  if (groups.has("all") || (groups.has("eu") && groups.has("non-eu"))) return "all"
+  return groups.has("non-eu") ? "non-EU" : "EU"
+}
 
 /**
  * Structured windows from the Application periods text. Free text such as
@@ -40,19 +53,26 @@ export function applicationWindows(text: string | null): ApplicationWindow[] {
   for (const [, who, semester, range] of text.matchAll(WINDOW)) {
     const m = range.trim().match(RANGE)
     if (!m) continue
-    const applicants = who.toLowerCase().startsWith("non-eu") ? "non-EU" : who.toLowerCase().startsWith("eu") ? "EU" : "all"
-    out.push({ applicants, semester: semester.toLowerCase() as ApplicationWindow["semester"], from: m[1] ?? null, to: m[2] })
+    out.push({
+      applicants: applicantsOf(who),
+      semester: (semester?.toLowerCase() ?? "any") as ApplicationWindow["semester"],
+      from: m[1] ?? null,
+      to: m[2],
+    })
   }
   return out
 }
 
-/** The closing date that applies to a non-EU applicant, per semester: a non-EU window, else an all-countries one. */
-export function nonEuDeadline(windows: ApplicationWindow[]): { winter: string | null; summer: string | null } {
+/**
+ * The closing date that applies to a non-EU applicant: per semester a non-EU
+ * window, else an all-countries one; `any` holds a window that names no semester.
+ */
+export function nonEuDeadline(windows: ApplicationWindow[]): { winter: string | null; summer: string | null; any: string | null } {
   const pick = (semester: ApplicationWindow["semester"]) =>
     windows.find((w) => w.semester === semester && w.applicants === "non-EU")?.to ??
     windows.find((w) => w.semester === semester && w.applicants === "all")?.to ??
     null
-  return { winter: pick("winter"), summer: pick("summer") }
+  return { winter: pick("winter"), summer: pick("summer"), any: pick("any") }
 }
 
 export interface ProgrammeDetail {
@@ -70,7 +90,7 @@ export interface ProgrammeDetail {
   applicationPeriods: string | null
   applicationWindows: ApplicationWindow[]
   /** The deadline for a non-EU applicant: the search's headline date can be the EU one. */
-  nonEuDeadline: { winter: string | null; summer: string | null }
+  nonEuDeadline: { winter: string | null; summer: string | null; any: string | null }
   tuitionFees: string | null
   semesterContribution: string | null
   costsOfLiving: string | null

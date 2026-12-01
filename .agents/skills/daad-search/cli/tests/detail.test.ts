@@ -155,23 +155,23 @@ describe("application windows and the non-EU deadline", () => {
     const d = parseDetail(await fixture("detail-8322.html"), "8322")!;
     expect(d.applicationWindows).toContainEqual({ applicants: "non-EU", semester: "winter", from: "1 March", to: "15 July" });
     expect(d.applicationWindows).toContainEqual({ applicants: "EU", semester: "winter", from: "1 March", to: "15 August" });
-    expect(d.nonEuDeadline).toEqual({ winter: "15 July", summer: "15 January" });
+    expect(d.nonEuDeadline).toEqual({ winter: "15 July", summer: "15 January", any: null });
   });
 
   test("an all-countries window applies to non-EU applicants", async () => {
     const d = parseDetail(await fixture("detail-5252.html"), "5252")!;
-    expect(d.nonEuDeadline).toEqual({ winter: "1 June", summer: null });
+    expect(d.nonEuDeadline).toEqual({ winter: "1 June", summer: null, any: null });
   });
 
   test("'until 15 March' has no opening date", () => {
     const w = applicationWindows("The following is valid for applicants from: all countries For the winter semester: until 15 March");
     expect(w).toEqual([{ applicants: "all", semester: "winter", from: null, to: "15 March" }]);
-    expect(nonEuDeadline(w)).toEqual({ winter: "15 March", summer: null });
+    expect(nonEuDeadline(w)).toEqual({ winter: "15 March", summer: null, any: null });
   });
 
   test("free-text periods give no windows and no deadline", () => {
     expect(applicationWindows("Mid-April until end of May")).toEqual([]);
-    expect(nonEuDeadline([])).toEqual({ winter: null, summer: null });
+    expect(nonEuDeadline([])).toEqual({ winter: null, summer: null, any: null });
     expect(applicationWindows(null)).toEqual([]);
   });
 
@@ -188,5 +188,48 @@ describe("application windows and the non-EU deadline", () => {
     );
     const { result } = await runWithServer(["detail", "5252", "--format", "plain"], () => html(page));
     expect(result.stdout).toMatch(/Deadline for non-EU applicants: not in a standard form - see Application periods/);
+  });
+});
+
+// --- Period formats found by the live Berlin run (2026-12-01) -------------
+
+describe("application windows: dated, semester-less and combined forms", () => {
+  test("dates with years report the closing date, not the opening one", () => {
+    const w = applicationWindows(
+      "The following is valid for applicants from: all countries For the winter semester: 15 April 2027 - 31 May 2027 The following is valid for applicants from: all countries For the summer semester: 1 December 2026 - 15 January 2027",
+    );
+    expect(w).toEqual([
+      { applicants: "all", semester: "winter", from: "15 April 2027", to: "31 May 2027" },
+      { applicants: "all", semester: "summer", from: "1 December 2026", to: "15 January 2027" },
+    ]);
+    expect(nonEuDeadline(w)).toEqual({ winter: "31 May 2027", summer: "15 January 2027", any: null });
+  });
+
+  test("a window with no semester named is kept as 'any'", () => {
+    const range = applicationWindows("The following is valid for applicants from: all countries 15 March - 15 May");
+    expect(range).toEqual([{ applicants: "all", semester: "any", from: "15 March", to: "15 May" }]);
+    expect(nonEuDeadline(range)).toEqual({ winter: null, summer: null, any: "15 May" });
+    const until = applicationWindows("The following is valid for applicants from: all countries until 15 May");
+    expect(until).toEqual([{ applicants: "all", semester: "any", from: null, to: "15 May" }]);
+  });
+
+  test("an entry for EU and non-EU countries together applies to everyone", () => {
+    const w = applicationWindows("The following is valid for applicants from: EU countries non-EU countries For the winter semester: 15 March - 15 May");
+    expect(w).toEqual([{ applicants: "all", semester: "winter", from: "15 March", to: "15 May" }]);
+    expect(nonEuDeadline(w).winter).toBe("15 May");
+  });
+
+  test("a non-EU-only entry is still non-EU", () => {
+    const w = applicationWindows("The following is valid for applicants from: non-EU countries For the winter semester: 1 March - 15 July");
+    expect(w[0].applicants).toBe("non-EU");
+  });
+
+  test("plain detail shows a semester-less deadline as such", async () => {
+    const page = (await fixture("detail-5252.html")).replace(
+      /(Application periods\s*<\/dt>\s*<dd[^>]*>)[\s\S]*?(<\/dd>)/,
+      "$1The following is valid for applicants from: all countries until 15 May$2",
+    );
+    const { result } = await runWithServer(["detail", "5252", "--format", "plain"], () => html(page));
+    expect(result.stdout).toMatch(/Deadline for non-EU applicants: 15 May \(semester not stated\)/);
   });
 });

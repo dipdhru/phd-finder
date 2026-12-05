@@ -233,3 +233,28 @@ describe("application windows: dated, semester-less and combined forms", () => {
     expect(result.stdout).toMatch(/Deadline for non-EU applicants: 15 May \(semester not stated\)/);
   });
 });
+
+// --- Bachelor's subject: country of the degree is not its subject (OVGU, 2026-12-05) ---
+
+describe("bachelorSubject ignores where the degree was earned", () => {
+  const subjectOf = async (admissionRequirements: string) => {
+    const { requirementSignals: _, ...rest } = parseDetail(await fixture("detail-5252.html"), "5252")!;
+    return requirementSignals({ ...rest, admissionRequirements }).bachelorSubject;
+  };
+
+  test("a GRE/GATE sentence about degrees from India is not a subject", async () => {
+    expect(
+      await subjectOf(
+        "Relevant Bachelor's degree (at least 180 CP) and an average grade of at least 2.3\nIn addition to the general admission requirements, applicants who have obtained their Bachelor’s degree in India, Bangladesh or Pakistan must provide proof of subject-specific knowledge by submitting results from either the GRE or GATE.",
+      ),
+    ).toBeNull();
+  });
+
+  test("'or equivalent degree in' still finds the subject, before a later country sentence", async () => {
+    expect(
+      await subjectOf(
+        "The applicants should have a Bachelor's degree or equivalent degree in Electrical Engineering, Information Technology, Computer Science, Medical Technology, or comparable technical courses with an average grade of at least \"good\".\nFor applicants who have earned their Bachelor’s degree in India, Bangladesh, or Pakistan, proof of academic proficiency in the form of a GRE General Test is mandatory.",
+      ),
+    ).toBe("Electrical Engineering, Information Technology, Computer Science, Medical Technology, or comparable technical courses");
+  });
+});

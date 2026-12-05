@@ -103,6 +103,26 @@ export interface ProgrammeDetail {
 
 const COMBINED_PHD = "Combined Master's degree / PhD programme"
 
+// "(e.g. Bachelor's degree) in X", "Bachelor's degree (BSc) in X", "Bachelor's degree
+// or equivalent degree in X". The subject ends at a line break (one list item per
+// line), a bracket such as "(e.g. …", or the next sentence.
+const SUBJECT =
+  /(\b(?:their|your)\s+)?Bachelor['’]?s degree\)?(?:\s*\([^)]*\))?(?:\s+or (?:an )?equivalent(?: degree)?)?\s+in\s+([^.;:\n(]{3,160}?)(?=\s+(?:Proof|with|and proof)\b|\s*\(|[.;:\n]|$)/gi
+// Where a degree was earned, not what it was in: "applicants who have obtained
+// their Bachelor's degree in India, Bangladesh or Pakistan must provide GRE results".
+const COUNTRY =
+  /^(?:India|Bangladesh|Pakistan|China|Nigeria|Ghana|Iran|Vietnam|Nepal|Sri Lanka|Germany|the EU|an? (?:EU|non-EU|foreign) country|another country)\b/i
+
+/** The first stated bachelor's subject, skipping sentences about the country the degree is from. */
+function bachelorSubjectOf(text: string | null): string | null {
+  for (const m of (text ?? "").matchAll(SUBJECT)) {
+    const subject = m[2].trim()
+    if (m[1] || COUNTRY.test(subject)) continue
+    return subject
+  }
+  return null
+}
+
 /** Hints for the applicant to check, not an admission verdict. */
 export function requirementSignals(
   d: Omit<ProgrammeDetail, "requirementSignals" | "applicationWindows" | "nonEuDeadline"> & { combinedPhdText?: string | null },
@@ -110,9 +130,7 @@ export function requirementSignals(
   // "(e.g. Bachelor's degree) in X" or "Bachelor's degree (BSc) in X"; the
   // subject ends at a line break (one list item per line), a bracket such as
   // "(e.g. …", or the next sentence.
-  const subject = d.admissionRequirements?.match(
-    /Bachelor['’]?s degree\)?(?:\s*\([^)]*\))?\s+in\s+([^.;:\n(]{3,80}?)(?=\s+(?:Proof|with|and proof)\b|\s*\(|[.;:\n]|$)/i,
-  )?.[1]
+  const subject = bachelorSubjectOf(d.admissionRequirements)
   const english = d.englishSkills ?? ""
   const german = d.germanSkills ?? ""
   const combined = (d.combinedPhdText ?? "").trim().toLowerCase()

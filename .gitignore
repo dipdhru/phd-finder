@@ -11,3 +11,8 @@ venv/
 # OS / editor
 .DS_Store
 .env
+
+# Personal workspace: scrape state, rankings, application drafts (this repo is public)
+workspace/*
+!workspace/README.md
+search-config.json

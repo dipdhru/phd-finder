@@ -1,0 +1,9 @@
+{
+  "profile": "../ai-job-search-de/.claude/skills/job-application-assistant/01-candidate-profile.md",
+  "privateRecord": "../ai-job-search-de/.claude/skills/job-application-assistant/01b-academic-record.local.md",
+  "searches": [
+    { "source": "daad-search", "args": ["search", "--city", "Berlin,Potsdam", "-q", "data", "--pages", "2"] },
+    { "source": "daad-search", "args": ["search", "--city", "Berlin,Potsdam", "-q", "health", "--pages", "2"] },
+    { "source": "euraxess-search", "args": ["search", "-c", "germany", "-q", "machine learning", "--pages", "3"] }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "count": 2,
+    "pagesScanned": 1,
+    "total": 4
+  },
+  "results": [
+    {
+      "id": "10384",
+      "title": "Public Health, Exercise, and Nutrition (PEN)",
+      "company": "University of Potsdam",
+      "location": "Potsdam",
+      "country": "Germany",
+      "url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/10384/",
+      "languages": [
+        "English"
+      ],
+      "beginning": "Winter semester",
+      "duration": "4 semesters",
+      "tuitionFees": "No tuition fees",
+      "subject": "Health Science",
+      "deadline": "2026-08-15",
+      "deadlineText": "Register by 15 August 2026",
+      "deadlineStatus": "past"
+    },
+    {
+      "id": "5252",
+      "title": "Digital Health",
+      "company": "University of Potsdam",
+      "location": "Potsdam",
+      "country": "Germany",
+      "url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/5252/",
+      "languages": [
+        "English"
+      ],
+      "beginning": "Winter semester",
+      "duration": "4 semesters",
+      "tuitionFees": "No tuition fees",
+      "subject": "Computer Science",
+      "deadline": "2027-06-01",
+      "deadlineText": "Register by 1 June 2027",
+      "deadlineStatus": "open"
+    }
+  ]
+}

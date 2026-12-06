@@ -18,6 +18,15 @@ bun run .agents/skills/daad-search/cli/src/cli.ts detail 5252 --format plain
 bun run .agents/skills/euraxess-search/cli/src/cli.ts search -c germany -q "machine learning" --format table
 ```
 
+## Workflow commands
+
+`/scrape` → `/rank` → `/apply <key>` → `/status`. They're in `.claude/commands/`, they share state
+through `bun run tools/src/workspace.ts` (`scrape`, `list`, `mark`, `status`), and they judge and
+write using the `academic-assistant` skill (`evaluation.md` for gates and scores, `documents.md`
+for drafts).
+- Never read `workspace/seen.json` into the conversation; use `list`.
+- Everything in `workspace/` and `search-config.json` is git-ignored and personal.
+
 ## When answering "what can I apply to?"
 
 - **Always run `detail` before recommending a programme or position.** For DAAD, use its `nonEuDeadline`, not the search table's deadline: that can be the EU applicants' date.
@@ -29,5 +38,6 @@ bun run .agents/skills/euraxess-search/cli/src/cli.ts search -c germany -q "mach
 ## Working on the code
 
 - Each CLI has zero runtime dependencies. Its tests: `cd .agents/skills/<name>/cli && bunx tsc --noEmit && bun test --timeout 30000`. One test per skill is live and skips itself when the site is down.
+- The workspace tool's tests: `cd tools && bunx tsc --noEmit && bun test`.
 - The ground rules for new sources are in `README.md`. Designs and plans are in `docs/superpowers/`.
 - Commit messages carry no `Co-Authored-By: Claude` trailer in this repo.

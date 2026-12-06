@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "count": 2,
+    "page": 1,
+    "pagesScanned": 1,
+    "total": 54
+  },
+  "results": [
+    {
+      "id": "484870",
+      "title": "PhD Position on Molecular Probes of New Fundamental Interactions in Mainz, Germany",
+      "company": "Johannes Gutenberg university Mainz",
+      "location": "Germany, Helmholtz Institut Mainz",
+      "country": "Germany",
+      "date": "2026-12-03",
+      "deadline": "2027-12-15",
+      "url": "https://euraxess.ec.europa.eu/jobs/484870",
+      "offers": 1,
+      "researchFields": [
+        "Physics » Chemical physics",
+        "Physics » Computational physics",
+        "Chemistry » Computational chemistry"
+      ],
+      "profiles": [
+        "First Stage Researcher (R1)"
+      ],
+      "fundingProgramme": [
+        "Not funded by a EU programme"
+      ],
+      "summary": "We are looking for a motivated candidate to join our group at the Helmholtz Institute Mainz for a 3-year PhD project (65% TV-L E13). The project explores how molecular spectroscopy can probe new spin-1 bosons and interactions beyond the Standard Model, with potential implications for the search for..."
+    },
+    {
+      "id": "484584",
+      "title": "Marie Curie GENOME Fellow (m/f/d)",
+      "company": "NEC Laboratories Europe GmbH",
+      "location": "Germany, NEC laboratories Europe GmbH, Heidelberg, 69115, Baden‑Württemberg, Kurfürsten-Anlage 36",
+      "country": "Germany",
+      "date": "2026-12-02",
+      "deadline": "2027-01-15",
+      "url": "https://euraxess.ec.europa.eu/jobs/484584",
+      "offers": 1,
+      "researchFields": [
+        "Technology » Telecommunications technology"
+      ],
+      "profiles": [
+        "First Stage Researcher (R1)"
+      ],
+      "fundingProgramme": [
+        "Horizon Europe - MSCA"
+      ],
+      "summary": "NEC Laboratories Europe offers a fully-funded Doctoral Candidate (DC) position in the context of the Horizon Europe MSCA Doctoral Networks (DN) project GENOME (GENerative and connected intelligence for 6G Open ManagemEnt).The project focuses on leveraging AI-native wireless communications and..."
+    }
+  ]
+}
